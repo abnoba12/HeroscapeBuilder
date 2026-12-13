@@ -3,6 +3,7 @@ using Minio.DataModel.Args;
 using Minio;
 using Microsoft.AspNetCore.StaticFiles;
 using System.Reactive.Linq;
+using System.Text.RegularExpressions;
 
 namespace HeroscapeBuilder.Server.Integrations.MinioStorage
 {
@@ -29,10 +30,10 @@ namespace HeroscapeBuilder.Server.Integrations.MinioStorage
                 .WithObject(path)
                 .WithContentType(GetContentType(path));
 
-            // Thumbnails are content-hashed (see FileService), so a given URL never changes and browsers can keep it forever.
-            if (bucketName == ThumbnailBucket)
+            var cacheControl = GetCacheControl(bucketName, path);
+            if (cacheControl != null)
             {
-                putArgs.WithHeaders(new Dictionary<string, string> { ["Cache-Control"] = "public, max-age=31536000, immutable" });
+                putArgs.WithHeaders(new Dictionary<string, string> { ["Cache-Control"] = cacheControl });
             }
 
             using var stream = new MemoryStream(fileData);
@@ -143,6 +144,41 @@ namespace HeroscapeBuilder.Server.Integrations.MinioStorage
             return files;
         }
 
+        public async Task<CacheHeaderResult> ApplyImageCacheHeadersAsync(string bucketName)
+        {
+            var listArgs = new ListObjectsArgs().WithBucket(bucketName).WithRecursive(true);
+            var result = new CacheHeaderResult();
+
+            foreach (var item in await _minioClient.ListObjectsAsync(listArgs).ToList())
+            {
+                var path = $"/{bucketName}/{item.Key}";
+                var wanted = GetCacheControl(bucketName, item.Key);
+                if (item.IsDir || wanted == null) continue;
+
+                try
+                {
+                    var stat = await _minioClient.StatObjectAsync(new StatObjectArgs().WithBucket(bucketName).WithObject(item.Key));
+                    if (stat.MetaData.TryGetValue("Cache-Control", out var current) && current == wanted)
+                    {
+                        result.AlreadyCorrect++;
+                        continue;
+                    }
+
+                    // Writing the same bytes back under the same name is how the header gets added to a stored object.
+                    var data = await DownloadAsync(path);
+                    if (data.LongLength != stat.Size) throw new IOException("Downloaded size does not match the stored file.");
+                    await UploadAsync(data, path);
+                    result.Updated++;
+                }
+                catch (Exception ex)
+                {
+                    result.Failed.Add($"{path}: {ex.Message}");
+                }
+            }
+
+            return result;
+        }
+
         public string PathCombine(IEnumerable<string> pathParts)
         {
 
@@ -150,6 +186,21 @@ namespace HeroscapeBuilder.Server.Integrations.MinioStorage
         }
 
         private const string ThumbnailBucket = "thumbs";
+
+        /// <summary>
+        /// Images whose name carries a random or content hash never change under the same URL, so they are cached for
+        /// good. Any other image can be overwritten in place, so it is cached for a day. Other files get no header.
+        /// </summary>
+        private static string? GetCacheControl(string bucketName, string path)
+        {
+            if (!GetContentType(path).StartsWith("image/")) return null;
+
+            return bucketName == ThumbnailBucket || HashedName.IsMatch(path)
+                ? "public, max-age=31536000, immutable"
+                : "public, max-age=86400";
+        }
+
+        private static readonly Regex HashedName = new(@"-[0-9a-f]{8}\.[A-Za-z]+$");
 
         private static string GetContentType(string path)
         {

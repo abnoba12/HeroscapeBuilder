@@ -9,6 +9,7 @@ import { UnitHover } from '../my-heroscape/armybuilders/armybuilder-parts';
 import { getPrimaryImage, unitPath, useCatalog } from '../../services/catalog';
 import { useCreatorFilter } from '../../services/creator-filter';
 import { usePowerRanking } from '../../services/power-ranking-service';
+import ImageCache from '../../services/image-cache-service';
 
 const PAGE_SIZE = 50;
 
@@ -63,7 +64,7 @@ const PowerRanking: React.FC = () => {
                                             <div className="power-tower-row-inner">
                                                 <span className="power-tower-rank">#{rank}</span>
                                                 <span className="power-tower-art">
-                                                    {image && <img src={image} alt={`${unit.name} army card`} loading="lazy" decoding="async" />}
+                                                    {image && <ImageCache src={image} alt={`${unit.name} army card`} />}
                                                 </span>
                                                 <span className="power-tower-info">
                                                     <Link to={unitPath(unit)} className="power-tower-name">{unit.name}</Link>

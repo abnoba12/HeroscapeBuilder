@@ -55,6 +55,11 @@ namespace HeroscapeBuilder.Server.Data.Repositories
                 .FirstOrDefaultAsync(x => x.ArmyCardId == armyCardId && x.FilePurpose == filePurpose);
         }
 
+        public Task<bool> IsFilePathUsedAsync(string filePath)
+        {
+            return _context.ArmyCardFiles.AnyAsync(x => x.FilePath == filePath);
+        }
+
         public async Task<ArmyCardFile?> GetArmyCardFileByIdAsync(long id)
         {
             return await _context.ArmyCardFiles.FirstOrDefaultAsync(x => x.Id == id);

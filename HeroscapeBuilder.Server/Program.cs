@@ -110,6 +110,9 @@ try
         {
             if (context.File.Name is "sw.js" or "manifest.webmanifest")
                 context.Context.Response.Headers.CacheControl = "no-cache";
+            // The site's own images keep their names between releases, so they are only cached for a day.
+            else if (context.Context.Response.ContentType?.StartsWith("image/") == true)
+                context.Context.Response.Headers.CacheControl = "public, max-age=86400";
         }
     });
 

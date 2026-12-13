@@ -491,7 +491,7 @@ const CardGallery: React.FC<CardGalleryProps> = ({ cardSize }) => {
                 </div>
             </div>
             {filteredFiles.length === 0 && <p className="text-center">No cards match your search.</p>}
-            <div className="row pdf-gallery">
+            <div className={`row pdf-gallery cards-${cardSize.toLowerCase()}`}>
                 {filteredFiles.map((card, index) => {
                     const displayName = getDisplayName(card);
                     const creatorInfo = getCreatorInfo(card.creator);

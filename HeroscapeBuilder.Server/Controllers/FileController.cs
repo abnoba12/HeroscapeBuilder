@@ -1,5 +1,6 @@
 ﻿using HeroscapeBuilder.Server.Common.Jobs;
 using HeroscapeBuilder.Server.Domain.Entities;
+using HeroscapeBuilder.Server.Integrations.Interfaces;
 using HeroscapeBuilder.Server.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -84,6 +85,29 @@ namespace HeroscapeBuilder.Server.Controllers
             }
 
             return StatusCode(500, "Failed to optimize images.");
+        }
+
+        /// <summary>
+        /// Adds cache headers to images stored before they were set on upload. Safe to run again: it skips finished files.
+        /// </summary>
+        [Authorize(Roles = "Admin")]
+        [HttpPost]
+        public async Task<IActionResult> ApplyImageCacheHeaders([FromServices] IFileStorage<byte[]> blobStorage)
+        {
+            var results = new Dictionary<string, CacheHeaderResult>();
+            foreach (var bucket in new[] { "thumbs", "map", "card-assets", "card-blanks" })
+            {
+                try
+                {
+                    results[bucket] = await blobStorage.ApplyImageCacheHeadersAsync(bucket);
+                }
+                catch (Exception ex)
+                {
+                    results[bucket] = new CacheHeaderResult { Failed = { ex.Message } };
+                }
+            }
+
+            return Ok(results);
         }
 
         /// <summary>Rebuilds every PDF thumbnail (all card types) in the background. Poll GetRebuildThumbnailsStatus for progress.</summary>

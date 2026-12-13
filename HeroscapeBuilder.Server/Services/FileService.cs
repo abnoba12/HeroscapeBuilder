@@ -71,13 +71,16 @@ namespace HeroscapeBuilder.Server.Services
                 }
             }
 
+            // A replaced image gets a new URL, so the long cache on the old one never shows a stale picture.
+            // Thumbnails arrive here already hashed, and PDFs keep their name because it is what people download.
+            if ((_imageService.IsPng(fileData) || _imageService.IsJpg(fileData)) && !filePurpose.EndsWith("_Thumb"))
+            {
+                fileName = $"{Path.GetFileNameWithoutExtension(fileName)}-{ShortHash(fileData)}{Path.GetExtension(fileName)}";
+            }
+
             var filePath = Path.Combine(fullPath, fileName);
             var existingFile = await _fileRepository.GetArmyCardFileAsync(armyCardId, filePurpose);
-
-            if (existingFile != null && existingFile.FilePath != filePath)
-            {
-                await _blobStorage.DeleteAsync(existingFile.FilePath);
-            }
+            var oldFilePath = existingFile?.FilePath;
 
             var uploadResult = await _blobStorage.UploadAsync(fileData, filePath);
             if (string.IsNullOrEmpty(uploadResult))
@@ -104,6 +107,12 @@ namespace HeroscapeBuilder.Server.Services
                 };
 
                 fileId = await _fileRepository.AddArmyCardFileAsync(acf);
+            }
+
+            // Remove the replaced file only after the new one is saved, and only if no other card still uses it.
+            if (oldFilePath != null && oldFilePath != filePath && !await _fileRepository.IsFilePathUsedAsync(oldFilePath))
+            {
+                await _blobStorage.DeleteAsync(oldFilePath);
             }
 
             if (thumbImage != null && thumbFileName != null)
@@ -292,9 +301,11 @@ namespace HeroscapeBuilder.Server.Services
             var (maxWidth, maxHeight) = GetThumbnailBounds(thumbnailPurpose);
             var webp = _imageService.EncodeWebp(png, maxWidth, maxHeight);
 
-            var hash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(webp))[..8].ToLowerInvariant();
-            return (webp, $"pdf-thumbnail-{pdfFileNameWithoutExtension}-{hash}.webp");
+            return (webp, $"pdf-thumbnail-{pdfFileNameWithoutExtension}-{ShortHash(webp)}.webp");
         }
+
+        private static string ShortHash(byte[] data) =>
+            Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(data))[..8].ToLowerInvariant();
 
         private static (int? MaxWidth, int? MaxHeight) GetThumbnailBounds(string thumbnailPurpose)
         {

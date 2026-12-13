@@ -4,6 +4,7 @@ import { HubAccent, HubCrumb } from '../HubCards/HubCards';
 import { Unit } from '../../models/unit';
 import { getPrimaryImage, unitPath } from '../../services/catalog';
 import './catalog.scss';
+import ImageCache from '../../services/image-cache-service';
 
 interface CatalogShellProps {
     accent: HubAccent;
@@ -64,7 +65,7 @@ export const UnitTile: React.FC<UnitTileProps> = ({ unit, points, subtitle }) =>
         <Link to={unitPath(unit)} className="catalog-tile">
             <div className="catalog-tile-art">
                 {image
-                    ? <img src={image} alt={`${unit.name} army card`} loading="lazy" decoding="async" />
+                    ? <ImageCache src={image} alt={`${unit.name} army card`} />
                     : <span className="catalog-tile-noimage" aria-hidden="true">&#x2B21;</span>}
             </div>
             <div className="catalog-tile-name">{unit.name}</div>

@@ -6,6 +6,7 @@ import PageMeta from '../../components/Seo/PageMeta';
 import { getCreatorInfo } from '../../models/creator';
 import { GroupKind, UnitGroup, getPrimaryImage, useCatalog } from '../../services/catalog';
 import { useUrlParam } from '../../services/url-state';
+import ImageCache from '../../services/image-cache-service';
 
 interface GroupIndexConfig {
     kind: GroupKind;
@@ -89,7 +90,7 @@ export const GroupIndexPage: React.FC<{ kind: GroupKind }> = ({ kind }) => {
                                         <div className="catalog-tile-name catalog-tile-name--top">{group.name}</div>
                                         <div className="catalog-tile-art">
                                             {image
-                                                ? <img src={image} alt={`${group.name} unit card`} loading="lazy" decoding="async" />
+                                                ? <ImageCache src={image} alt={`${group.name} unit card`} />
                                                 : <span className="catalog-tile-noimage" aria-hidden="true">&#x2B21;</span>}
                                         </div>
                                         {creator && (

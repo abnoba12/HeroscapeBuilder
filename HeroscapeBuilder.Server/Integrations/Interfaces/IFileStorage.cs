@@ -21,5 +21,15 @@
         Task<IEnumerable<IFile>> ListFilesAsync(string directoryPath);
 
         string PathCombine(IEnumerable<string> pathParts);
+
+        // Set the right Cache-Control header on the images already stored in a bucket
+        Task<CacheHeaderResult> ApplyImageCacheHeadersAsync(string bucketName);
+    }
+
+    public class CacheHeaderResult
+    {
+        public int Updated { get; set; }
+        public int AlreadyCorrect { get; set; }
+        public List<string> Failed { get; set; } = new();
     }
 }

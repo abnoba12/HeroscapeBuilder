@@ -88,6 +88,25 @@
     height: 100%;
 }
 
+// Hold each thumbnail's space before it loads (on the link: Chrome ignores aspect-ratio on an unloaded <img>). A not-yet-loaded <img> is otherwise 0px tall, so loading="lazy" thinks
+// far more of them are near the screen.
+// No taller than the 300px the images are capped at.
+.pdf-gallery .thumbnail .thumbnail-image-link {
+    max-height: 300px;
+}
+
+.pdf-gallery.cards-standard .thumbnail-image-link {
+    aspect-ratio: 316 / 300;
+}
+
+.pdf-gallery.cards-3x5 .thumbnail-image-link {
+    aspect-ratio: 185 / 300;
+}
+
+.pdf-gallery.cards-pc .thumbnail-image-link {
+    aspect-ratio: 350 / 477;
+}
+
 @media (max-width: 768px) {
     .pdf-gallery {
         gap: 16px;
