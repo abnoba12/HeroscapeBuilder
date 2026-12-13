@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
+import InstallApp from "../Pwa/InstallApp";
 import UnitSearch from "../UnitSearch/UnitSearch";
 import { getUser, hasRole, isAuthenticated } from "../../services/authService";
 import { MY_ARMY_CHANGED_EVENT, getMyUnitCount } from "../../services/my_army-service";
@@ -186,6 +187,7 @@ const Sidebar: React.FC = () => {
                                     </ul>
                                 )}
                             </li>
+                            <InstallApp />
                         </ul>
                     </div>
                 </div>

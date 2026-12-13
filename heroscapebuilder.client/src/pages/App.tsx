@@ -49,6 +49,7 @@ import PowerBalance from "./catalog/power-balance";
 import CookieConsent from "../components/CookieConsent/CookieConsent";
 import Privacy from "./legal/Privacy";
 import Terms from "./legal/Terms";
+import PwaStatus from "../components/Pwa/PwaStatus";
 import { PointSystemProvider } from "../components/PointSystem/PointSystemContext";
 
 const App: React.FC = () => {
@@ -59,6 +60,7 @@ const App: React.FC = () => {
                 <Sidebar />
                 <div className="main-panel ps ps--active-y">
                     <div className="content">
+                        <PwaStatus />
                         <Routes>
                             <Route path="/" element={
                                 <PageMeta title="Home" description="Free tools for the Heroscape community: build and print custom army cards, browse unit data and stats, and calculate game play time.">

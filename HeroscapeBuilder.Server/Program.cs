@@ -103,7 +103,15 @@ try
     });
 
     app.UseDefaultFiles();
-    app.UseStaticFiles();
+    // The service worker and manifest must be revalidated every time, or a CDN can hold back new releases.
+    app.UseStaticFiles(new StaticFileOptions
+    {
+        OnPrepareResponse = context =>
+        {
+            if (context.File.Name is "sw.js" or "manifest.webmanifest")
+                context.Context.Response.Headers.CacheControl = "no-cache";
+        }
+    });
 
     // Configure the HTTP request pipeline.
     if (app.Environment.IsDevelopment())

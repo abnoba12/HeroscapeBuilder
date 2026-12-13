@@ -1,7 +1,8 @@
 import { blobToBase64 } from './image-service';
 
 // Assets are cached by the browser's own HTTP cache (the server/proxy sends Cache-Control headers), which has a large
-// quota, lives on disk and evicts itself. We deliberately don't copy them into localStorage/IndexedDB/CacheStorage.
+// quota, lives on disk and evicts itself. Page code doesn't copy them anywhere itself; for offline use the
+// service worker (vite.config.ts) also keeps a limited number of the images that were viewed.
 
 const fetchBlob = async (url: string): Promise<Blob> => {
     const response = await fetch(url);

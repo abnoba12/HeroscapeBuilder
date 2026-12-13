@@ -26,7 +26,9 @@ const Login: React.FC = () => {
                 setError("Please confirm your email address before logging in. Check your inbox for the confirmation link.");
             } else {
                 setUnconfirmed(false);
-                setError("Invalid email or password.");
+                setError(err?.response?.status
+                    ? "Invalid email or password."
+                    : "Couldn't reach the server. Check your connection and try again.");
             }
         } finally {
             setLoading(false); // Stop loading
