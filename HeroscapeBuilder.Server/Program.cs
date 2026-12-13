@@ -90,6 +90,18 @@ try
 
     app.UseCors("AllowSpecificOrigins");
 
+    // The React app has no /index.html route, so that URL renders a blank page and splits the home page's search
+    // traffic. Must run before UseDefaultFiles, which rewrites "/" to "/index.html" internally.
+    app.Use(async (context, next) =>
+    {
+        if (context.Request.Path.Equals("/index.html", StringComparison.OrdinalIgnoreCase))
+        {
+            context.Response.Redirect($"{context.Request.PathBase}/{context.Request.QueryString}", permanent: true);
+            return;
+        }
+        await next();
+    });
+
     app.UseDefaultFiles();
     app.UseStaticFiles();
 
