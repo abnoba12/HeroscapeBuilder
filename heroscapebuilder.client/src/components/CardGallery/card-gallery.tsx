@@ -6,6 +6,7 @@ import { blobCache } from '../../services/cache-manager';
 import { getFilesByPurpose } from '../../services/file-service';
 import ImageCache from "../../services/image-cache-service";
 import { useUrlParam } from "../../services/url-state";
+import CutMarksNotice from '../CutMarksNotice/CutMarksNotice';
 import "./card-gallery.scss";
 
 interface CardGalleryProps {
@@ -437,6 +438,11 @@ const CardGallery: React.FC<CardGalleryProps> = ({ cardSize }) => {
 
     return (
         <div className="card-gallery">
+            <div className="row">
+                <div className="col-12">
+                    <CutMarksNotice />
+                </div>
+            </div>
             <div className="row">
                 <div className="col-12 text-center">
                     <button id="download" className="btn btn-primary" onClick={handleDownloadClick} disabled={isDownloading}>

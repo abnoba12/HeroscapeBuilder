@@ -22,6 +22,7 @@ import {
 } from '../../services/catalog';
 import { KeywordText, buildKeywordIndex } from '../../services/keywords';
 import { usePowerRanking } from '../../services/power-ranking-service';
+import CutMarksNotice from '../../components/CutMarksNotice/CutMarksNotice';
 import PowerDuelWidget from '../../components/PowerDuel/PowerDuelWidget';
 
 const RELATED_LIMIT = 12;
@@ -187,6 +188,8 @@ const UnitPageContent: React.FC<{ unit: Unit; catalog: Catalog }> = ({ unit, cat
                     There are no card files for this unit yet. You can <Link to="/army-cards/standard/create">make a custom card</Link> yourself.
                 </p>
             ) : (
+                <>
+                <CutMarksNotice />
                 <div className="unit-cards">
                     {cardFiles.map(({ kind, file }) => (
                         <div className="unit-card" key={kind.purpose}>
@@ -206,6 +209,7 @@ const UnitPageContent: React.FC<{ unit: Unit; catalog: Catalog }> = ({ unit, cat
                         </div>
                     ))}
                 </div>
+                </>
             )}
 
             {unit.stlUrls && unit.stlUrls.length > 0 && (
